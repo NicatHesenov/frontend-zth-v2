@@ -106,13 +106,15 @@
         <div class="taskManager__controls-group">
           <button
             type="button"
-            class="taskManager__controls-filter taskManager__controls-group--active"
+            id="searchAll"
+            class="taskManager__controls-group--filter taskManager__controls-group--active"
             data-filter="all"
           >
             Hamısı
           </button>
           <button
             type="button"
+            id="searchActive"
             class="taskManager__controls-group--filter"
             data-filter="active"
           >
@@ -120,6 +122,7 @@
           </button>
           <button
             type="button"
+            id="searchCompleted"
             class="taskManager__controls-group--filter"
             data-filter="completed"
           >
@@ -151,45 +154,16 @@
         <h3>Heç bir tapşırıq tapılmadı</h3>
         <p>Yeni tapşırıq əlavə etməklə başlayın</p>
       </div>
-      <ul class="taskManager__list" id="taskList">
-        <li class="taskManager__item">
-          <div class="taskManager__item-left">
-            <input type="checkbox" class="taskManager__item-checkbox" />
-            <span class="taskManager__item-text">Nümunə tapşırıq</span>
-          </div>
-
-          <div class="taskManager__item-right">
-            <span
-              class="taskManager__item-badge taskManager__item-badge--medium"
-            >
-              Orta
-            </span>
-            <button
-              type="button"
-              class="taskManager__item-btn taskManager__item-btn--edit"
-              title="Redaktə et"
-            >
-              <i class="fa-solid fa-pen"></i>
-            </button>
-            <button
-              type="button"
-              class="taskManager__item-btn taskManager__item-btn--delete"
-              title="Sil"
-            >
-              <i class="fa-regular fa-trash-can"></i>
-            </button>
-          </div>
-        </li>
-      </ul>
+      <ul class="taskManager__list" id="taskList"></ul>
     </div>
     <div class="toast-container" id="toastContainer">
-      <div class="toast toast--success">
+      <!-- <div class="toast toast--success">
         <div>
           <h4>Uğurlu</h4>
           <p>Yeni tapşırıq əlavə edildi</p>
         </div>
         <i class="fa-solid fa-xmark"></i>
-      </div>
+      </div> -->
     </div>
     <script src="./script.js"></script>
   </body>
