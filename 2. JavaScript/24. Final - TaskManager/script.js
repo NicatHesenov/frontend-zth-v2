@@ -8,6 +8,7 @@ const taskForm = document.querySelector("#taskForm");
 const taskInput = document.querySelector("#taskInput");
 const prioritySelect = document.querySelector("#prioritySelect");
 const submitBtn = document.querySelector("#submitBtn");
+const submitText = document.querySelector("#submitText");
 const taskList = document.querySelector("#taskList");
 const taskManagerEmpty = document.querySelector(".taskManager__empty");
 // count
@@ -132,18 +133,21 @@ const addTask = () => {
   showToast("Uğurlu", "Tapşırıq əlavə edildi.", "success");
   return true;
 };
-
+const updateEmptyState = (visibleCount) => {
+  taskManagerEmpty.style.display = visibleCount === 0 ? "flex" : "none";
+};
 const renderFn = () => {
-  taskList.innerHTML = "";
-  toDo.forEach((item) => {
-    createElement(item);
-  });
   updateState();
-  if (toDo.length === 0) {
-    taskManagerEmpty.style.display = "flex";
-  } else {
-    taskManagerEmpty.style.display = "none";
+  const hasSearch = searchInput.value.trim().length > 0;
+
+  if (currentFilter !== "all" || hasSearch) {
+    filterTask();
+    return;
   }
+
+  taskList.innerHTML = "";
+  toDo.forEach((item) => createElement(item));
+  updateEmptyState(toDo.length);
 };
 
 const updateState = () => {
@@ -191,12 +195,16 @@ const editFn = (e) => {
   editinTaskİd = targetTask.id;
   taskInput.value = targetTask.text;
   prioritySelect.value = targetTask.priority;
-  submitBtn.textContent = "+ Yenile";
+  if (submitText) submitText.textContent = "Yenilə";
   taskInput.focus();
 };
+
 const updateTask = () => {
   const newTask = taskInput.value.trim();
-  if (!newTask) return false;
+  if (!newTask) {
+    showToast("Xəta", "Zəhmət olmasa, tapşırıq mətni daxil edin.", "error");
+    return false;
+  }
   const targetTask = toDo.find((task) => task.id === editinTaskİd);
   if (!targetTask) return false;
 
@@ -204,7 +212,7 @@ const updateTask = () => {
   targetTask.priority = prioritySelect.value;
 
   editinTaskİd = null;
-  submitBtn.textContent = "+ Əlavə et";
+  if (submitText) submitText.textContent = "Əlavə et";
   taskInput.value = "";
   prioritySelect.value = "medium";
   saveToLocalStorage();
@@ -214,7 +222,7 @@ const updateTask = () => {
 const filterTask = () => {
   const searchInputVal = searchInput.value.trim().toLowerCase();
 
-  let filteredTask = toDo.filter((item) => {
+  const filteredTask = toDo.filter((item) => {
     const matchesFilter =
       currentFilter === "active"
         ? !item.completed
@@ -224,8 +232,10 @@ const filterTask = () => {
     const matchesSearch = item.text.toLowerCase().includes(searchInputVal);
     return matchesFilter && matchesSearch;
   });
+
   taskList.innerHTML = "";
   filteredTask.forEach((item) => createElement(item));
+  updateEmptyState(filteredTask.length);
 };
 const handleFilterClick = (filterName, clickedBtn) => {
   currentFilter = filterName;
@@ -278,6 +288,65 @@ const exportTasks = () => {
   URL.revokeObjectURL(url);
   showToast("Export", "Tapşırıqlar tasks.json faylı kimi yükləndi.", "success");
 };
+const importTasks = (e) => {
+  const file = e.target.files?.[0];
+  if (!file) return;
+
+  const reader = new FileReader();
+
+  reader.onload = (event) => {
+    try {
+      const parsedData = JSON.parse(event.target.result);
+
+      if (!Array.isArray(parsedData)) {
+        showToast(
+          "Xəta",
+          "Fayl düzgün tapşırıq siyahısı formatında deyil.",
+          "error",
+        );
+        return;
+      }
+
+      const validTasks = parsedData
+        .filter(
+          (item) =>
+            item && typeof item.text === "string" && item.text.trim() !== "",
+        )
+        .map((item, index) => ({
+          id: item.id ? String(item.id) : `${Date.now()}-${index}`,
+          text: item.text.trim(),
+          priority: ["low", "medium", "high"].includes(item.priority)
+            ? item.priority
+            : "medium",
+          completed: Boolean(item.completed),
+        }));
+
+      if (!validTasks.length) {
+        showToast("Xəta", "Faylda etibarlı tapşırıq tapılmadı.", "error");
+        return;
+      }
+
+      toDo = validTasks;
+      saveToLocalStorage();
+      renderFn();
+      showToast(
+        "Import",
+        `${validTasks.length} tapşırıq uğurla yükləndi.`,
+        "success",
+      );
+    } catch {
+      showToast(
+        "Xəta",
+        "JSON faylı oxuna bilmədi. Fayl zədələnmiş ola bilər.",
+        "error",
+      );
+    } finally {
+      importInput.value = "";
+    }
+  };
+
+  reader.readAsText(file);
+};
 
 // |||||||||||||||||||||||||||||||||||||||||||||||||||||||||||
 // EVENTS
@@ -306,6 +375,8 @@ searchCompleted.addEventListener("click", () =>
 );
 searchInput.addEventListener("input", filterTask);
 exportBtn?.addEventListener("click", exportTasks);
+importBtn?.addEventListener("click", () => importInput?.click());
+importInput?.addEventListener("change", importTasks);
 // |||||||||||||||||||||||||||||||||||||||||||||||||||||||||||||||
 // FUNCTION CALL
 applyTheme(theme);

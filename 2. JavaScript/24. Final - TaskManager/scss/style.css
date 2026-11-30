@@ -524,7 +524,6 @@ body.dark .taskManager__stat--total .taskManager__stat--total-count {
   color: #f8fafc;
 }
 body.dark input,
-body.dark select,
 body.dark button {
   color: inherit;
 }
