@@ -1,0 +1,41 @@
+img {
+  width: 150px;
+  height: 150px;
+  object-fit: cover;
+}
+.content {
+  border: 1px solid;
+  padding: 10px;
+  border-radius: 10px;
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+  align-items: center;
+  justify-content: center;
+  text-align: center;
+}
+
+.content-price {
+  display: flex;
+  gap: 10px;
+}
+.oldPrice {
+  text-align: center;
+  text-decoration: line-through;
+  color: gray;
+}
+button {
+  border: none;
+  padding: 10px;
+  border-radius: 10px;
+  cursor: pointer;
+}
+.addBtn {
+  background-color: blue;
+  color: white;
+}
+.stokBtn {
+  background-color: gray;
+  color: white;
+  cursor: pointer;
+}
